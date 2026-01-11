@@ -46,15 +46,15 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     }
 
     final service = FlutterBackgroundService();
-    
-    // Store shipment and vehicle info
-    service.invoke('setShipmentId', {'shipmentId': event.shipmentId});
-    service.invoke('setVehicleId', {'vehicleId': event.vehicleId});
 
     final isRunning = await service.isRunning();
     if (!isRunning) {
       await service.startService();
     }
+
+    // Store shipment and vehicle info
+    service.invoke('setShipmentId', {'shipmentId': event.shipmentId});
+    service.invoke('setVehicleId', {'vehicleId': event.vehicleId});
 
     emit(state.copyWith(
       status: TrackingStatus.active,

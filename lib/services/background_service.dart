@@ -9,6 +9,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import '../firebase_options.dart';
 
 class BackgroundService {
   static const String _notificationChannelId = 'mbg_tracking_channel';
@@ -62,9 +63,22 @@ class BackgroundService {
   static void onStart(ServiceInstance service) async {
     DartPluginRegistrant.ensureInitialized();
 
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     await Hive.initFlutter();
     await Hive.openBox<Map>('offline_gps_logs');
+
+    var shipmentId = '';
+    var vehicleId = '';
+
+    service.on('setShipmentId').listen((event) {
+      shipmentId = (event?['shipmentId'] as String?) ?? '';
+    });
+
+    service.on('setVehicleId').listen((event) {
+      vehicleId = (event?['vehicleId'] as String?) ?? '';
+    });
 
     final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
         FlutterLocalNotificationsPlugin();
@@ -86,10 +100,6 @@ class BackgroundService {
     Timer.periodic(const Duration(seconds: 5), (timer) async {
       if (service is AndroidServiceInstance) {
         if (await service.isForegroundService()) {
-          // Get tracking data from service data
-          final shipmentId = service.invoke('getShipmentId') as String? ?? '';
-          final vehicleId = service.invoke('getVehicleId') as String? ?? '';
-
           if (shipmentId.isEmpty || vehicleId.isEmpty) {
             return;
           }
@@ -107,7 +117,7 @@ class BackgroundService {
             // Check connectivity
             final connectivity = Connectivity();
             final connectivityResult = await connectivity.checkConnectivity();
-            final isOnline = connectivityResult.first != ConnectivityResult.none;
+            final isOnline = connectivityResult != ConnectivityResult.none;
 
             final gpsData = {
               'id': '${DateTime.now().millisecondsSinceEpoch}',

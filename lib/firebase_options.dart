@@ -9,10 +9,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -20,15 +17,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -41,24 +32,59 @@ class DefaultFirebaseOptions {
     }
   }
 
-  // TODO: Replace with your Firebase Android configuration
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'YOUR_ANDROID_API_KEY',
-    appId: 'YOUR_ANDROID_APP_ID',
-    messagingSenderId: 'YOUR_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
-    databaseURL: 'YOUR_DATABASE_URL',
+    apiKey: 'AIzaSyCAv7x5bg0523moeAdXITOXcTkUPvpEDiA',
+    appId: '1:416127045058:android:07de088cafbd5c3d689a5b',
+    messagingSenderId: '416127045058',
+    projectId: 'cmbg-64781',
+    databaseURL: 'https://cmbg-64781-default-rtdb.asia-southeast1.firebasedatabase.app',
+    storageBucket: 'cmbg-64781.firebasestorage.app',
+  );
+
+  // TODO: Replace with your Firebase Android configuration
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyD3ymcAzCKfTKwKkpwar4JOy4d26y-_wMg',
+    appId: '1:416127045058:ios:98fe938b6c1fd5b3689a5b',
+    messagingSenderId: '416127045058',
+    projectId: 'cmbg-64781',
+    databaseURL: 'https://cmbg-64781-default-rtdb.asia-southeast1.firebasedatabase.app',
+    storageBucket: 'cmbg-64781.firebasestorage.app',
+    iosBundleId: 'com.example.mbgTracking',
   );
 
   // TODO: Replace with your Firebase iOS configuration
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'YOUR_IOS_API_KEY',
-    appId: 'YOUR_IOS_APP_ID',
-    messagingSenderId: 'YOUR_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
-    databaseURL: 'YOUR_DATABASE_URL',
-    iosBundleId: 'YOUR_IOS_BUNDLE_ID',
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyAxn0e7YLYqxJTiGhuOteBSC7mBqLV9ta0',
+    appId: '1:416127045058:web:bd13741bc2f5c0f1689a5b',
+    messagingSenderId: '416127045058',
+    projectId: 'cmbg-64781',
+    authDomain: 'cmbg-64781.firebaseapp.com',
+    databaseURL: 'https://cmbg-64781-default-rtdb.asia-southeast1.firebasedatabase.app',
+    storageBucket: 'cmbg-64781.firebasestorage.app',
+    measurementId: 'G-BY9SF4VJ1C',
   );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyD3ymcAzCKfTKwKkpwar4JOy4d26y-_wMg',
+    appId: '1:416127045058:ios:98fe938b6c1fd5b3689a5b',
+    messagingSenderId: '416127045058',
+    projectId: 'cmbg-64781',
+    databaseURL: 'https://cmbg-64781-default-rtdb.asia-southeast1.firebasedatabase.app',
+    storageBucket: 'cmbg-64781.firebasestorage.app',
+    iosBundleId: 'com.example.mbgTracking',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyAxn0e7YLYqxJTiGhuOteBSC7mBqLV9ta0',
+    appId: '1:416127045058:web:93690915627c7570689a5b',
+    messagingSenderId: '416127045058',
+    projectId: 'cmbg-64781',
+    authDomain: 'cmbg-64781.firebaseapp.com',
+    databaseURL: 'https://cmbg-64781-default-rtdb.asia-southeast1.firebasedatabase.app',
+    storageBucket: 'cmbg-64781.firebasestorage.app',
+    measurementId: 'G-5RVJR3VRYZ',
+  );
+
 }

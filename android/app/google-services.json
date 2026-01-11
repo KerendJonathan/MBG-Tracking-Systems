@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "416127045058",
+    "firebase_url": "https://cmbg-64781-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "cmbg-64781",
+    "storage_bucket": "cmbg-64781.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:416127045058:android:07de088cafbd5c3d689a5b",
+        "android_client_info": {
+          "package_name": "com.example.mbg_tracking"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAv7x5bg0523moeAdXITOXcTkUPvpEDiA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:416127045058:android:4638aa927e3101e7689a5b",
+        "android_client_info": {
+          "package_name": "com.mbg_tracing"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAv7x5bg0523moeAdXITOXcTkUPvpEDiA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
