@@ -16,7 +16,15 @@ class AdminDashboardScreen extends StatefulWidget {
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
-  final _db = FirebaseDatabase.instance.ref();
+  // Define the stream as a state variable
+  late Stream<DatabaseEvent> _vehicleStream;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize the stream only once
+    _vehicleStream = FirebaseDatabase.instance.ref().child('vehicles').onValue;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +38,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           )
         ],
       ),
-      body: StreamBuilder( // Use StreamBuilder to get real-time updates
-        stream: _db.child('vehicles').onValue, 
-        builder: (context, AsyncSnapshot<DatabaseEvent> snapshot) {
+      body: StreamBuilder<DatabaseEvent>(
+        stream: _vehicleStream, // Use the state variable here
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
           if (!snapshot.hasData || snapshot.data?.snapshot.value == null) {
             return const Center(child: Text('No vehicles found.'));
           }
