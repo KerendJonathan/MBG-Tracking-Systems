@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -41,29 +43,16 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	
-	<!-- Location Permissions -->
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MBG Tracking needs your location to monitor driver routes and ensure safe delivery of meals. This helps us provide accurate SLA tracking and emergency support.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>MBG Tracking requires continuous location access to monitor driver routes even when the app is in the background. This ensures safety monitoring, accurate delivery tracking, and compliance with operational SLAs.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>MBG Tracking needs background location access to track your route during meal deliveries for safety and operational compliance.</string>
-	
-	<!-- Camera Permission for QR Scanning -->
-	<key>NSCameraUsageDescription</key>
-	<string>MBG Tracking needs camera access to scan QR codes on meal packages for verification and inventory tracking.</string>
-	
-	<!-- Background Modes -->
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>location</string>
-		<string>fetch</string>
-		<string>processing</string>
-	</array>
+
+    <!-- Permissions for Google Maps -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>This app needs access to location when open.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>This app needs access to location when in the background.</string>
+
+    <!-- For iOS 11 and above -->
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>This app needs access to location for tracking.</string>
+
 </dict>
 </plist>

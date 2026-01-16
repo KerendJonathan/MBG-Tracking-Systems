@@ -1,224 +1,198 @@
+
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:battery_plus/battery_plus.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
-
-// Utility functions from prompt
-double msToKmh(double mps) => (mps.isNaN ? 0 : mps) * 3.6;
-
-double normalizeHeading(double h) {
-  if (h.isNaN) return 0;
-  var d = h % 360;
-  return d < 0 ? d + 360 : d;
-}
-
-/// Ensures all necessary location permissions are granted.
-Future<bool> ensureLocationPermission() async {
-  bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-  if (!serviceEnabled) {
-    if (kDebugMode) {
-      print('[TrackingService] Location services are disabled.');
-    }
-    // Optionally, you could throw an exception or return a specific error code
-    return false;
-  }
-
-  LocationPermission permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) {
-    permission = await Geolocator.requestPermission();
-    if (permission == LocationPermission.denied) {
-      if (kDebugMode) {
-        print('[TrackingService] Location permissions are denied.');
-      }
-      return false;
-    }
-  }
-
-  if (permission == LocationPermission.deniedForever) {
-    if (kDebugMode) {
-      print('[TrackingService] Location permissions are permanently denied, we cannot request permissions.');
-    }
-    return false;
-  }
-
-  // Check for background location permission if required
-  // This might need a more complex UI flow to guide the user
-  // For now, we assume foreground is sufficient to start
-  return true;
-}
-
-
-class Tracker {
-  final String vehicleId;
-  final _db = FirebaseDatabase.instance.ref();
-  final _battery = Battery();
-  StreamSubscription<Position>? _positionSubscription;
-  
-  DateTime _lastSent = DateTime.fromMillisecondsSinceEpoch(0);
-  double? _lastSpeed;
-  Position? _lastPosition;
-
-
-  Tracker(this.vehicleId);
-
-  Stream<Position> positionStream() => Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: 10, // meters, as per prompt
-        ),
-      );
-
-  Future<void> start() async {
-    if (kDebugMode) {
-      print('[Tracker] Starting tracker for vehicle: $vehicleId');
-    }
-    // Stop any existing subscription
-    await stop();
-
-    _positionSubscription = positionStream().listen((pos) async {
-      final now = DateTime.now().toUtc();
-      
-      // Policy conditions
-      final timeDelta = now.difference(_lastSent).inSeconds;
-      final speedKmh = msToKmh(pos.speed);
-      final speedDelta = (_lastSpeed != null) ? (speedKmh - _lastSpeed!).abs() : 100.0;
-      final distanceDelta = (_lastPosition != null) ? Geolocator.distanceBetween(
-          _lastPosition!.latitude, _lastPosition!.longitude,
-          pos.latitude, pos.longitude
-      ) : 100.0;
-
-
-      final shouldSend = timeDelta >= 5 || distanceDelta >= 10 || speedDelta >= 2.0;
-
-      if (!shouldSend) {
-          if (kDebugMode) {
-            print('[Tracker] Data not sent. Conditions not met: timeΔ=${timeDelta}s, distΔ=${distanceDelta.toStringAsFixed(1)}m, speedΔ=${speedDelta.toStringAsFixed(1)}km/h');
-          }
-          return;
-      }
-
-      if (kDebugMode) {
-        print('[Tracker] Sending location update for $vehicleId. Pos: ${pos.latitude}, ${pos.longitude}');
-      }
-      
-      final batt = await _battery.batteryLevel;
-      final ts = (now.millisecondsSinceEpoch / 1000).floor();
-      final heading = normalizeHeading(pos.heading);
-
-      final data = {
-        "lat": pos.latitude,
-        "lon": pos.longitude,
-        "speed_kmh": double.parse(speedKmh.toStringAsFixed(1)),
-        "heading": double.parse(heading.toStringAsFixed(1)),
-        "phone_battery": batt,
-        "status": "ON_ROUTE",
-        "ts": ts,
-        "lastSeen": ts,
-        if (batt <= 15) "low_battery": true,
-      };
-
-      try {
-        await _db.child('locations/$vehicleId').update(data);
-        _lastSent = now;
-        _lastSpeed = speedKmh;
-        _lastPosition = pos;
-      } catch (e) {
-        if (kDebugMode) {
-          print('[Tracker] Error writing to RTDB: $e. TODO: Implement offline buffer.');
-        }
-        // TODO: masukkan ke buffer lokal (queue) dan retry backoff
-      }
-    },
-    onError: (error) {
-       if (kDebugMode) {
-          print('[Tracker] Error in position stream: $error');
-       }
-    });
-  }
-  
-  Future<void> stop() async {
-     if (kDebugMode) {
-      print('[Tracker] Stopping tracker for vehicle: $vehicleId');
-    }
-    await _positionSubscription?.cancel();
-    _positionSubscription = null;
-  }
-}
+import 'package:connectivity_plus/connectivity_plus.dart';
+import '../firebase_options.dart';
 
 // --- Background Service Integration ---
 
 Future<void> initializeTrackingService() async {
   final service = FlutterBackgroundService();
-
   await service.configure(
     androidConfiguration: AndroidConfiguration(
       onStart: onStartService,
-      autoStart: true,
+      autoStart: false,
       isForegroundMode: true,
-      foregroundServiceNotificationId: 555,
-      initialNotificationTitle: 'MBG Tracking',
-      initialNotificationContent: 'Mengirim data lokasi...',
+      foregroundServiceNotificationId: 888,
+      initialNotificationTitle: 'MBG Tracking Service',
+      initialNotificationContent: 'Waiting for trip to start...',
     ),
     iosConfiguration: IosConfiguration(
-        autoStart: true,
-        onForeground: onStartService,
+      autoStart: false,
+      onForeground: onStartService,
     ),
   );
 }
 
 @pragma('vm:entry-point')
 void onStartService(ServiceInstance service) async {
-  // TODO: Initialize Firebase if not already done in the main app entry point
-  // await Firebase.initializeApp();
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
-  final trackerHolder = <String, Tracker>{};
+  Tracker? currentTracker;
 
-  service.on('setVehicle').listen((event) async {
+  service.on('start').listen((event) async {
+    final shipmentId = event?['shipmentId'] as String?;
     final vehicleId = event?['vehicleId'] as String?;
-    if (vehicleId == null || vehicleId.isEmpty) return;
+    final driverId = event?['driverId'] as String?;
 
-    // Stop previous tracker if it exists
-    trackerHolder[vehicleId]?.stop();
-    
-    // Check permissions
-    final hasPermission = await ensureLocationPermission();
-    if (!hasPermission) {
-       if (kDebugMode) {
-        print('[BGService] Location permission not granted. Cannot start tracker.');
-      }
+    if (shipmentId == null || vehicleId == null || driverId == null) {
       return;
     }
-    
-    if (kDebugMode) {
-      print('[BGService] Setting up tracker for vehicle: $vehicleId');
-    }
-    final tracker = Tracker(vehicleId);
-    trackerHolder[vehicleId] = tracker;
-    tracker.start();
+
+    await currentTracker?.stop();
+    currentTracker = Tracker(shipmentId, vehicleId, driverId, service);
+    await currentTracker!.start();
   });
 
-  service.on('stopTracking').listen((event) {
-     final vehicleId = event?['vehicleId'] as String?;
-     if(vehicleId != null && trackerHolder.containsKey(vehicleId)) {
-        trackerHolder[vehicleId]!.stop();
-        trackerHolder.remove(vehicleId);
-        if (kDebugMode) {
-          print('[BGService] Stopped tracking for vehicle: $vehicleId');
-        }
-     }
-  });
-
-  service.on('stop').listen((_) {
-    // Stop all trackers
-    for (var tracker in trackerHolder.values) {
-      tracker.stop();
-    }
-    trackerHolder.clear();
+  service.on('stop').listen((event) async {
+    await currentTracker?.stop();
+    currentTracker = null;
     service.stopSelf();
-     if (kDebugMode) {
-      print('[BGService] Service stopped.');
-    }
   });
+}
+
+// --- Core Tracking Logic ---
+
+class Tracker {
+  final String shipmentId;
+  final String vehicleId;
+  final String driverId;
+  final ServiceInstance service;
+
+  final _db = FirebaseDatabase.instance.ref();
+  final _battery = Battery();
+  final _connectivity = Connectivity();
+
+  StreamSubscription<Position>? _positionSubscription;
+  Timer? _periodicSender;
+
+  Position? _lastPosition;
+
+  Tracker(this.shipmentId, this.vehicleId, this.driverId, this.service);
+
+  Future<void> start() async {
+    final hasPermission = await _ensureLocationPermission();
+    if (!hasPermission) return;
+
+    // Immediately set presence to online
+    await _db.child('presence/$vehicleId').set({'online': true, 'ts': ServerValue.timestamp});
+
+    _positionSubscription = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 10, // Update if position changes by 10 meters
+      ),
+    ).listen((position) {
+      _lastPosition = position; // Always keep the latest position
+    }, onError: (error) => debugPrint('[TRACKER] Stream Error: $error'));
+
+    // Send data to DB every 15 seconds, regardless of position change
+    _periodicSender = Timer.periodic(const Duration(seconds: 15), (timer) {
+      if (_lastPosition != null) {
+        _processAndSendData(_lastPosition!);
+      }
+    });
+  }
+
+  Future<void> stop() async {
+    _periodicSender?.cancel();
+    await _positionSubscription?.cancel();
+    
+    // Set presence to offline with last known timestamp
+    await _db.child('presence/$vehicleId/online').set(false);
+    await _db.child('locations/$vehicleId/status').set('OFFLINE');
+
+    _positionSubscription = null;
+    _periodicSender = null;
+  }
+
+  Future<void> _processAndSendData(Position pos) async {
+    try {
+      final now = DateTime.now();
+      final batteryLevel = await _battery.batteryLevel;
+      final connectivityResult = await _connectivity.checkConnectivity();
+      final isOnline = !connectivityResult.contains(ConnectivityResult.none);
+
+      // 1. Send live data to the UI
+      service.invoke('update', {
+        'latitude': pos.latitude,
+        'longitude': pos.longitude,
+        'speed_ms': pos.speed,
+        'battery_level': batteryLevel,
+        'is_online': isOnline,
+      });
+
+      // 2. Prepare and send data to Firebase
+      await _sendDataToRtdb(pos, now, batteryLevel, isOnline);
+
+    } catch (e) {
+       debugPrint('[TRACKER] Error processing position update: $e');
+    }
+  }
+
+  Future<void> _sendDataToRtdb(Position pos, DateTime now, int batteryLevel, bool isOnline) async {
+      final isoTimestamp = now.toUtc().toIso8601String();
+      final unixTimestamp = (now.millisecondsSinceEpoch / 1000).round();
+
+      // Data for the web dashboard (/locations)
+      final dashboardLocationData = {
+          "lat": pos.latitude,
+          "lon": pos.longitude,
+          "speed_kmh": double.parse((pos.speed * 3.6).toStringAsFixed(1)),
+          "heading": double.parse(pos.heading.toStringAsFixed(1)),
+          "phone_battery": batteryLevel,
+          "status": "ON_ROUTE",
+          "ts": unixTimestamp,
+          "lastSeen": unixTimestamp,
+      };
+
+      // Detailed log data for trip history (/trips)
+      final logData = {
+        'timestamp': isoTimestamp,
+        'driverId': driverId,
+        'coordinates': {'latitude': pos.latitude, 'longitude': pos.longitude},
+        'speed': {'metersPerSecond': pos.speed, 'kilometersPerHour': pos.speed * 3.6},
+        'accuracy': pos.accuracy,
+        'altitude': pos.altitude,
+        'heading': pos.heading,
+        'battery': batteryLevel,
+        'deviceInfo': {'isOnline': isOnline, 'mocked': pos.isMocked},
+      };
+
+      // Batch write operations for atomicity
+      final Map<String, dynamic> updates = {};
+      final sanitizedTimestamp = isoTimestamp.replaceAll(RegExp(r'[\.\#\$\[\]]'), '_');
+
+      updates['/locations/$vehicleId'] = dashboardLocationData;
+      updates['/presence/$vehicleId/online'] = true;
+      updates['/presence/$vehicleId/ts'] = unixTimestamp;
+      updates['/trips/$shipmentId/logs/$sanitizedTimestamp'] = logData;
+
+      await _db.update(updates).catchError((error) {
+          debugPrint("Firebase update failed: $error");
+          // Here you could implement offline storage logic if needed
+      });
+  }
+
+  Future<bool> _ensureLocationPermission() async {
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+            return false;
+        }
+    }
+    if (permission == LocationPermission.deniedForever) {
+        return false;
+    }
+    return true;
+  }
 }

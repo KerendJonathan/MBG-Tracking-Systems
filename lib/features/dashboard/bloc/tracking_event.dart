@@ -1,3 +1,4 @@
+
 import 'package:equatable/equatable.dart';
 
 abstract class TrackingEvent extends Equatable {
@@ -7,36 +8,28 @@ abstract class TrackingEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+// Triggered by UI to start a trip
 class TrackingStarted extends TrackingEvent {
   final String shipmentId;
-  final String vehicleId;
 
-  const TrackingStarted({
-    required this.shipmentId,
-    required this.vehicleId,
-  });
+  const TrackingStarted({required this.shipmentId});
 
   @override
-  List<Object?> get props => [shipmentId, vehicleId];
+  List<Object?> get props => [shipmentId];
 }
 
+// Triggered by UI to stop a trip
 class TrackingStopped extends TrackingEvent {}
 
-class TrackingUpdated extends TrackingEvent {
-  final double speed;
-  final double lat;
-  final double lng;
-  final int battery;
-  final bool online;
+// Triggered by the BLoC itself to subscribe to background service updates
+class TrackingStatusSubscriptionRequested extends TrackingEvent {}
 
-  const TrackingUpdated({
-    required this.speed,
-    required this.lat,
-    required this.lng,
-    required this.battery,
-    required this.online,
-  });
+// Internal event to push updates from the background service to the state
+class TrackingDataUpdated extends TrackingEvent {
+  final Map<String, dynamic> data;
+
+  const TrackingDataUpdated(this.data);
 
   @override
-  List<Object?> get props => [speed, lat, lng, battery, online];
+  List<Object?> get props => [data];
 }

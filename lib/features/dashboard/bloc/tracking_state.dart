@@ -1,64 +1,71 @@
+
 import 'package:equatable/equatable.dart';
 
-enum TrackingStatus { idle, active, paused }
+enum TrackingStatus { idle, active, error }
 
 class TrackingState extends Equatable {
+  const TrackingState({
+    this.status = TrackingStatus.idle,
+    this.shipmentId,
+    this.vehicleId,
+    this.latitude,
+    this.longitude,
+    this.currentSpeed,
+    this.batteryLevel,
+    this.isOnline = true,
+    this.offlineLogsCount = 0,
+    this.error,
+  });
+
   final TrackingStatus status;
-  final double? currentSpeed;
+  final String? shipmentId;
+  final String? vehicleId;
   final double? latitude;
   final double? longitude;
+  final double? currentSpeed; // in m/s
   final int? batteryLevel;
   final bool isOnline;
   final int offlineLogsCount;
-  final String? shipmentId;
-  final String? vehicleId;
-
-  const TrackingState({
-    this.status = TrackingStatus.idle,
-    this.currentSpeed,
-    this.latitude,
-    this.longitude,
-    this.batteryLevel,
-    this.isOnline = false,
-    this.offlineLogsCount = 0,
-    this.shipmentId,
-    this.vehicleId,
-  });
+  final String? error;
 
   TrackingState copyWith({
     TrackingStatus? status,
-    double? currentSpeed,
+    String? shipmentId,
+    String? vehicleId,
     double? latitude,
     double? longitude,
+    double? currentSpeed,
     int? batteryLevel,
     bool? isOnline,
     int? offlineLogsCount,
-    String? shipmentId,
-    String? vehicleId,
+    String? error,
+    bool clearError = false,
   }) {
     return TrackingState(
       status: status ?? this.status,
-      currentSpeed: currentSpeed ?? this.currentSpeed,
+      shipmentId: shipmentId ?? this.shipmentId,
+      vehicleId: vehicleId ?? this.vehicleId,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      currentSpeed: currentSpeed ?? this.currentSpeed,
       batteryLevel: batteryLevel ?? this.batteryLevel,
       isOnline: isOnline ?? this.isOnline,
       offlineLogsCount: offlineLogsCount ?? this.offlineLogsCount,
-      shipmentId: shipmentId ?? this.shipmentId,
-      vehicleId: vehicleId ?? this.vehicleId,
+      error: clearError ? null : error ?? this.error,
     );
   }
 
   @override
   List<Object?> get props => [
         status,
-        currentSpeed,
+        shipmentId,
+        vehicleId,
         latitude,
         longitude,
+        currentSpeed,
         batteryLevel,
         isOnline,
         offlineLogsCount,
-        shipmentId,
-        vehicleId,
+        error,
       ];
 }
