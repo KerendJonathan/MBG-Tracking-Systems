@@ -1,61 +1,36 @@
+
+import 'package:injectable/injectable.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+@lazySingleton
 class PermissionService {
-  Future<bool> requestLocationPermissions() async {
-    PermissionStatus whenInUseStatus = await Permission.locationWhenInUse.status;
-
-    if (whenInUseStatus.isDenied) {
-      whenInUseStatus = await Permission.locationWhenInUse.request();
-    }
-
-    if (whenInUseStatus.isPermanentlyDenied) {
-      return false;
-    }
-
-    if (!whenInUseStatus.isGranted) {
-      return false;
-    }
-
-    PermissionStatus alwaysStatus = await Permission.locationAlways.status;
-
-    if (alwaysStatus.isDenied) {
-      alwaysStatus = await Permission.locationAlways.request();
-    }
-
-    return alwaysStatus.isGranted;
-  }
-
+  /// Checks if location and background location permissions are granted.
   Future<bool> hasLocationPermissions() async {
-    final whenInUse = await Permission.locationWhenInUse.isGranted;
-    final always = await Permission.locationAlways.isGranted;
-    return whenInUse && always;
+    final status = await Permission.location.status;
+    final backgroundStatus = await Permission.locationAlways.status;
+    return status.isGranted && backgroundStatus.isGranted;
   }
 
-  Future<bool> requestNotificationPermission() async {
-    PermissionStatus status = await Permission.notification.status;
-    
-    if (status.isDenied) {
-      status = await Permission.notification.request();
+  /// Requests location permissions from the user.
+  ///
+  /// This will first request [Permission.location]. If granted, it will
+  /// then request [Permission.locationAlways] for background tracking.
+  Future<bool> requestLocationPermissions() async {
+    // Request foreground location permission
+    final locationStatus = await Permission.location.request();
+
+    if (locationStatus.isGranted) {
+      // If foreground is granted, request background location permission
+      final backgroundStatus = await Permission.locationAlways.request();
+      return backgroundStatus.isGranted;
     }
 
-    return status.isGranted;
+    // Return false if foreground permission was not granted
+    return false;
   }
 
-  Future<bool> requestCameraPermission() async {
-    PermissionStatus status = await Permission.camera.status;
-    
-    if (status.isDenied) {
-      status = await Permission.camera.request();
-    }
-
-    return status.isGranted;
-  }
-
+   /// Opens the app settings for the user to manually enable permissions.
   Future<void> openAppSettings() async {
     await openAppSettings();
-  }
-
-  Future<bool> isLocationServiceEnabled() async {
-    return await Permission.location.serviceStatus.isEnabled;
   }
 }
