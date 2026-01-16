@@ -9,12 +9,13 @@ import 'firebase_options.dart';
 import 'core/di/injection.dart';
 import 'services/auth_service.dart';
 import 'services/offline_storage_service.dart';
-import 'services/background_service.dart';
+import 'services/live_tracking_service.dart'; // Import the new service
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/bloc/auth_event.dart';
 import 'features/auth/bloc/auth_state.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/dashboard/screens/dashboard_screen.dart';
+import 'rtdb_test_page.dart'; // Import the test page
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +31,8 @@ void main() async {
 
   await getIt<OfflineStorageService>().init();
 
-  await BackgroundService.initialize();
+  // Initialize our new tracking service
+  await initializeTrackingService();
 
   runApp(const MyApp());
 }
@@ -100,50 +102,6 @@ class DebugWrapper extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class RtdbTestPage extends StatelessWidget {
-  const RtdbTestPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final ref = FirebaseDatabase.instance.ref('test');
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('RTDB Test')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            ElevatedButton(
-              onPressed: () async {
-                await ref.set({"hello": "world", "ts": ServerValue.timestamp});
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Berhasil tulis ke /test")),
-                  );
-                }
-              },
-              child: const Text("TULIS DATA TEST"),
-            ),
-            const SizedBox(height: 16),
-            const Text("Listener realtime (/test):"),
-            const SizedBox(height: 8),
-            StreamBuilder<DatabaseEvent>(
-              stream: ref.onValue,
-              builder: (context, snap) {
-                if (!snap.hasData) return const Text("Menunggu data...");
-                return Text(
-                  snap.data!.snapshot.value.toString(),
-                  style: const TextStyle(fontSize: 14),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

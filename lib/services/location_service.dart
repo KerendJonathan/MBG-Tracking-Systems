@@ -16,7 +16,9 @@ class LocationService {
 
   Future<Position> getCurrentPosition() async {
     return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+      ),
     );
   }
 
@@ -38,7 +40,7 @@ class LocationService {
 
   Future<bool> isOnline() async {
     final connectivityResult = await _connectivity.checkConnectivity();
-    return connectivityResult.first != ConnectivityResult.none;
+    return !connectivityResult.contains(ConnectivityResult.none);
   }
 
   Future<void> syncOfflineLogs(String vehicleId) async {
