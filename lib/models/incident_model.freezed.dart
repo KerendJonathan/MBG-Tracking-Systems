@@ -37,6 +37,7 @@ mixin _$IncidentModel {
   @HiveField(7)
   double get lng => throw _privateConstructorUsedError;
   @HiveField(8)
+  @FirestoreDateTimeConverter()
   DateTime get timestamp => throw _privateConstructorUsedError;
   @HiveField(9)
   bool get synced => throw _privateConstructorUsedError;
@@ -62,7 +63,7 @@ abstract class $IncidentModelCopyWith<$Res> {
       @HiveField(5) String? photoUrl,
       @HiveField(6) double lat,
       @HiveField(7) double lng,
-      @HiveField(8) DateTime timestamp,
+      @HiveField(8) @FirestoreDateTimeConverter() DateTime timestamp,
       @HiveField(9) bool synced});
 }
 
@@ -152,7 +153,7 @@ abstract class _$$IncidentModelImplCopyWith<$Res>
       @HiveField(5) String? photoUrl,
       @HiveField(6) double lat,
       @HiveField(7) double lng,
-      @HiveField(8) DateTime timestamp,
+      @HiveField(8) @FirestoreDateTimeConverter() DateTime timestamp,
       @HiveField(9) bool synced});
 }
 
@@ -235,7 +236,7 @@ class _$IncidentModelImpl implements _IncidentModel {
       @HiveField(5) this.photoUrl,
       @HiveField(6) required this.lat,
       @HiveField(7) required this.lng,
-      @HiveField(8) required this.timestamp,
+      @HiveField(8) @FirestoreDateTimeConverter() required this.timestamp,
       @HiveField(9) this.synced = false});
 
   factory _$IncidentModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -267,6 +268,7 @@ class _$IncidentModelImpl implements _IncidentModel {
   final double lng;
   @override
   @HiveField(8)
+  @FirestoreDateTimeConverter()
   final DateTime timestamp;
   @override
   @JsonKey()
@@ -330,7 +332,9 @@ abstract class _IncidentModel implements IncidentModel {
       @HiveField(5) final String? photoUrl,
       @HiveField(6) required final double lat,
       @HiveField(7) required final double lng,
-      @HiveField(8) required final DateTime timestamp,
+      @HiveField(8)
+      @FirestoreDateTimeConverter()
+      required final DateTime timestamp,
       @HiveField(9) final bool synced}) = _$IncidentModelImpl;
 
   factory _IncidentModel.fromJson(Map<String, dynamic> json) =
@@ -362,6 +366,7 @@ abstract class _IncidentModel implements IncidentModel {
   double get lng;
   @override
   @HiveField(8)
+  @FirestoreDateTimeConverter()
   DateTime get timestamp;
   @override
   @HiveField(9)

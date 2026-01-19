@@ -15,15 +15,25 @@ class FirebaseService {
   // Realtime Database - GPS Location Tracking
   Future<void> sendLocationUpdate(String vehicleId, GPSLogModel log) async {
     try {
+      final now = DateTime.now().toUtc();
+      final unixTimestamp = (now.millisecondsSinceEpoch / 1000).round();
+      final speedKmh = double.parse((log.speed * 3.6).toStringAsFixed(1));
+      final heading = double.parse(log.heading.toStringAsFixed(1));
       final ref = _realtimeDb.ref('locations/$vehicleId');
       await ref.set({
+        'status': 'ON_ROUTE',
         'lat': log.lat,
-        'lng': log.lng,
-        'speed': log.speed,
-        'heading': log.heading,
-        'batteryLevel': log.batteryLevel,
-        'timestamp': log.timestamp.toIso8601String(),
-        'lastSeen': DateTime.now().toIso8601String(),
+        'lon': log.lng,
+        'speed_kmh': speedKmh,
+        'heading': heading,
+        'phone_battery': log.batteryLevel,
+        'ts': unixTimestamp,
+        'lastSeen': unixTimestamp,
+      });
+
+      await _realtimeDb.ref('presence/$vehicleId').set({
+        'online': true,
+        'ts': unixTimestamp,
       });
     } catch (e) {
       throw Exception('Failed to send location: $e');
@@ -32,8 +42,21 @@ class FirebaseService {
 
   Future<void> saveGPSLogHistory(GPSLogModel log) async {
     try {
-      final ref = _realtimeDb.ref('gps_logs/${log.shipmentId}/${log.id}');
-      await ref.set(log.toJson());
+      final speedKmh = double.parse((log.speed * 3.6).toStringAsFixed(1));
+      final ref = _realtimeDb.ref('trips/${log.shipmentId}/logs/${log.id}');
+      await ref.set({
+        'timestamp': log.timestamp.toUtc().toIso8601String(),
+        'coordinates': {
+          'latitude': log.lat,
+          'longitude': log.lng,
+        },
+        'speed': {
+          'metersPerSecond': log.speed,
+          'kilometersPerHour': speedKmh,
+        },
+        'heading': log.heading,
+        'battery': log.batteryLevel,
+      });
     } catch (e) {
       throw Exception('Failed to save GPS log: $e');
     }
@@ -100,7 +123,11 @@ class FirebaseService {
           .get();
 
       if (query.docs.isNotEmpty) {
-        return PackageDetailModel.fromJson(query.docs.first.data());
+        final doc = query.docs.first;
+        return PackageDetailModel.fromJson({
+          ...doc.data(),
+          'id': doc.id,
+        });
       }
       return null;
     } catch (e) {
@@ -108,13 +135,59 @@ class FirebaseService {
     }
   }
 
-  Future<void> updatePackageScanStatus(String packageId, bool scanStatus) async {
+  Future<void> updatePackageScanStatus(
+    String packageId,
+    bool scanStatus, {
+    String? scannedByDriverId,
+  }) async {
     try {
+      final now = DateTime.now().toUtc();
       await _firestore.collection('packages').doc(packageId).update({
         'scanStatus': scanStatus,
+        'status': scanStatus ? 'SCANNED' : 'PENDING',
+        'scannedAt': scanStatus ? now : null,
+        if (scannedByDriverId != null) 'scannedByDriverId': scannedByDriverId,
+        'updatedAt': now,
       });
     } catch (e) {
       throw Exception('Failed to update package scan status: $e');
+    }
+  }
+
+  Future<void> logPackageScan({
+    required String packageId,
+    required String driverId,
+    String? vehicleId,
+    double? lat,
+    double? lon,
+    int? batteryLevel,
+  }) async {
+    try {
+      final scanId = DateTime.now().millisecondsSinceEpoch.toString();
+      final data = <String, Object?>{
+        'timestamp': DateTime.now().toUtc(),
+        'driverId': driverId,
+      };
+      if (vehicleId != null) {
+        data['vehicleId'] = vehicleId;
+      }
+      if (lat != null) {
+        data['lat'] = lat;
+      }
+      if (lon != null) {
+        data['lon'] = lon;
+      }
+      if (batteryLevel != null) {
+        data['battery'] = batteryLevel;
+      }
+      await _firestore
+          .collection('packages')
+          .doc(packageId)
+          .collection('scans')
+          .doc(scanId)
+          .set(data);
+    } catch (e) {
+      throw Exception('Failed to log package scan: $e');
     }
   }
 

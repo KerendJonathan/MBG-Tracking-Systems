@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../services/firebase_service.dart';
+import '../../../services/auth_service.dart';
 import '../../../core/di/injection.dart';
 
 class QRScannerScreen extends StatefulWidget {
@@ -30,6 +31,12 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
     try {
       final firebaseService = getIt<FirebaseService>();
+      final authService = getIt<AuthService>();
+      final driverId = authService.currentUserId;
+      if (driverId == null) {
+        _showErrorDialog('Not Signed In', 'Please sign in again to scan packages.');
+        return;
+      }
       final package = await firebaseService.getPackageByQrCode(code);
 
       if (package == null) {
@@ -42,9 +49,23 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         return;
       }
 
-      await firebaseService.updatePackageScanStatus(package.id, true);
+      await firebaseService.updatePackageScanStatus(
+        package.id,
+        true,
+        scannedByDriverId: driverId,
+      );
+      try {
+        await firebaseService.logPackageScan(
+          packageId: package.id,
+          driverId: driverId,
+        );
+      } catch (_) {}
       
-      _showSuccessDialog(package.recipientDestination, package.portionCount);
+      _showSuccessDialog(
+        package.recipientName,
+        package.recipientDestination,
+        package.portionCount,
+      );
     } catch (e) {
       _showErrorDialog('Error', 'Failed to process QR code: $e');
     } finally {
@@ -54,7 +75,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     }
   }
 
-  void _showSuccessDialog(String destination, int portions) {
+  void _showSuccessDialog(String recipientName, String destination, int portions) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -63,6 +84,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Text('Recipient: $recipientName'),
             Text('Destination: $destination'),
             Text('Portions: $portions'),
           ],

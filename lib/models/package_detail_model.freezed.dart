@@ -23,8 +23,16 @@ mixin _$PackageDetailModel {
   String get id => throw _privateConstructorUsedError;
   String get shipmentId => throw _privateConstructorUsedError;
   String get uniqueQrCode => throw _privateConstructorUsedError;
+  String get recipientName => throw _privateConstructorUsedError;
   String get recipientDestination => throw _privateConstructorUsedError;
   int get portionCount => throw _privateConstructorUsedError;
+  @FirestoreDateTimeConverter()
+  DateTime get deliveryDate => throw _privateConstructorUsedError;
+  @FirestoreNullableDateTimeConverter()
+  DateTime? get receivedAt => throw _privateConstructorUsedError;
+  @FirestoreNullableDateTimeConverter()
+  DateTime? get scannedAt => throw _privateConstructorUsedError;
+  String? get scannedByDriverId => throw _privateConstructorUsedError;
   bool get scanStatus => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -43,8 +51,13 @@ abstract class $PackageDetailModelCopyWith<$Res> {
       {String id,
       String shipmentId,
       String uniqueQrCode,
+      String recipientName,
       String recipientDestination,
       int portionCount,
+      @FirestoreDateTimeConverter() DateTime deliveryDate,
+      @FirestoreNullableDateTimeConverter() DateTime? receivedAt,
+      @FirestoreNullableDateTimeConverter() DateTime? scannedAt,
+      String? scannedByDriverId,
       bool scanStatus});
 }
 
@@ -64,8 +77,13 @@ class _$PackageDetailModelCopyWithImpl<$Res, $Val extends PackageDetailModel>
     Object? id = null,
     Object? shipmentId = null,
     Object? uniqueQrCode = null,
+    Object? recipientName = null,
     Object? recipientDestination = null,
     Object? portionCount = null,
+    Object? deliveryDate = null,
+    Object? receivedAt = freezed,
+    Object? scannedAt = freezed,
+    Object? scannedByDriverId = freezed,
     Object? scanStatus = null,
   }) {
     return _then(_value.copyWith(
@@ -81,6 +99,10 @@ class _$PackageDetailModelCopyWithImpl<$Res, $Val extends PackageDetailModel>
           ? _value.uniqueQrCode
           : uniqueQrCode // ignore: cast_nullable_to_non_nullable
               as String,
+      recipientName: null == recipientName
+          ? _value.recipientName
+          : recipientName // ignore: cast_nullable_to_non_nullable
+              as String,
       recipientDestination: null == recipientDestination
           ? _value.recipientDestination
           : recipientDestination // ignore: cast_nullable_to_non_nullable
@@ -89,6 +111,22 @@ class _$PackageDetailModelCopyWithImpl<$Res, $Val extends PackageDetailModel>
           ? _value.portionCount
           : portionCount // ignore: cast_nullable_to_non_nullable
               as int,
+      deliveryDate: null == deliveryDate
+          ? _value.deliveryDate
+          : deliveryDate // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      receivedAt: freezed == receivedAt
+          ? _value.receivedAt
+          : receivedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      scannedAt: freezed == scannedAt
+          ? _value.scannedAt
+          : scannedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      scannedByDriverId: freezed == scannedByDriverId
+          ? _value.scannedByDriverId
+          : scannedByDriverId // ignore: cast_nullable_to_non_nullable
+              as String?,
       scanStatus: null == scanStatus
           ? _value.scanStatus
           : scanStatus // ignore: cast_nullable_to_non_nullable
@@ -109,8 +147,13 @@ abstract class _$$PackageDetailModelImplCopyWith<$Res>
       {String id,
       String shipmentId,
       String uniqueQrCode,
+      String recipientName,
       String recipientDestination,
       int portionCount,
+      @FirestoreDateTimeConverter() DateTime deliveryDate,
+      @FirestoreNullableDateTimeConverter() DateTime? receivedAt,
+      @FirestoreNullableDateTimeConverter() DateTime? scannedAt,
+      String? scannedByDriverId,
       bool scanStatus});
 }
 
@@ -128,8 +171,13 @@ class __$$PackageDetailModelImplCopyWithImpl<$Res>
     Object? id = null,
     Object? shipmentId = null,
     Object? uniqueQrCode = null,
+    Object? recipientName = null,
     Object? recipientDestination = null,
     Object? portionCount = null,
+    Object? deliveryDate = null,
+    Object? receivedAt = freezed,
+    Object? scannedAt = freezed,
+    Object? scannedByDriverId = freezed,
     Object? scanStatus = null,
   }) {
     return _then(_$PackageDetailModelImpl(
@@ -145,6 +193,10 @@ class __$$PackageDetailModelImplCopyWithImpl<$Res>
           ? _value.uniqueQrCode
           : uniqueQrCode // ignore: cast_nullable_to_non_nullable
               as String,
+      recipientName: null == recipientName
+          ? _value.recipientName
+          : recipientName // ignore: cast_nullable_to_non_nullable
+              as String,
       recipientDestination: null == recipientDestination
           ? _value.recipientDestination
           : recipientDestination // ignore: cast_nullable_to_non_nullable
@@ -153,6 +205,22 @@ class __$$PackageDetailModelImplCopyWithImpl<$Res>
           ? _value.portionCount
           : portionCount // ignore: cast_nullable_to_non_nullable
               as int,
+      deliveryDate: null == deliveryDate
+          ? _value.deliveryDate
+          : deliveryDate // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      receivedAt: freezed == receivedAt
+          ? _value.receivedAt
+          : receivedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      scannedAt: freezed == scannedAt
+          ? _value.scannedAt
+          : scannedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
+      scannedByDriverId: freezed == scannedByDriverId
+          ? _value.scannedByDriverId
+          : scannedByDriverId // ignore: cast_nullable_to_non_nullable
+              as String?,
       scanStatus: null == scanStatus
           ? _value.scanStatus
           : scanStatus // ignore: cast_nullable_to_non_nullable
@@ -168,8 +236,13 @@ class _$PackageDetailModelImpl implements _PackageDetailModel {
       {required this.id,
       required this.shipmentId,
       required this.uniqueQrCode,
+      required this.recipientName,
       required this.recipientDestination,
       required this.portionCount,
+      @FirestoreDateTimeConverter() required this.deliveryDate,
+      @FirestoreNullableDateTimeConverter() this.receivedAt,
+      @FirestoreNullableDateTimeConverter() this.scannedAt,
+      this.scannedByDriverId,
       this.scanStatus = false});
 
   factory _$PackageDetailModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -182,16 +255,29 @@ class _$PackageDetailModelImpl implements _PackageDetailModel {
   @override
   final String uniqueQrCode;
   @override
+  final String recipientName;
+  @override
   final String recipientDestination;
   @override
   final int portionCount;
+  @override
+  @FirestoreDateTimeConverter()
+  final DateTime deliveryDate;
+  @override
+  @FirestoreNullableDateTimeConverter()
+  final DateTime? receivedAt;
+  @override
+  @FirestoreNullableDateTimeConverter()
+  final DateTime? scannedAt;
+  @override
+  final String? scannedByDriverId;
   @override
   @JsonKey()
   final bool scanStatus;
 
   @override
   String toString() {
-    return 'PackageDetailModel(id: $id, shipmentId: $shipmentId, uniqueQrCode: $uniqueQrCode, recipientDestination: $recipientDestination, portionCount: $portionCount, scanStatus: $scanStatus)';
+    return 'PackageDetailModel(id: $id, shipmentId: $shipmentId, uniqueQrCode: $uniqueQrCode, recipientName: $recipientName, recipientDestination: $recipientDestination, portionCount: $portionCount, deliveryDate: $deliveryDate, receivedAt: $receivedAt, scannedAt: $scannedAt, scannedByDriverId: $scannedByDriverId, scanStatus: $scanStatus)';
   }
 
   @override
@@ -204,18 +290,39 @@ class _$PackageDetailModelImpl implements _PackageDetailModel {
                 other.shipmentId == shipmentId) &&
             (identical(other.uniqueQrCode, uniqueQrCode) ||
                 other.uniqueQrCode == uniqueQrCode) &&
+            (identical(other.recipientName, recipientName) ||
+                other.recipientName == recipientName) &&
             (identical(other.recipientDestination, recipientDestination) ||
                 other.recipientDestination == recipientDestination) &&
             (identical(other.portionCount, portionCount) ||
                 other.portionCount == portionCount) &&
+            (identical(other.deliveryDate, deliveryDate) ||
+                other.deliveryDate == deliveryDate) &&
+            (identical(other.receivedAt, receivedAt) ||
+                other.receivedAt == receivedAt) &&
+            (identical(other.scannedAt, scannedAt) ||
+                other.scannedAt == scannedAt) &&
+            (identical(other.scannedByDriverId, scannedByDriverId) ||
+                other.scannedByDriverId == scannedByDriverId) &&
             (identical(other.scanStatus, scanStatus) ||
                 other.scanStatus == scanStatus));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, shipmentId, uniqueQrCode,
-      recipientDestination, portionCount, scanStatus);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      shipmentId,
+      uniqueQrCode,
+      recipientName,
+      recipientDestination,
+      portionCount,
+      deliveryDate,
+      receivedAt,
+      scannedAt,
+      scannedByDriverId,
+      scanStatus);
 
   @JsonKey(ignore: true)
   @override
@@ -237,8 +344,13 @@ abstract class _PackageDetailModel implements PackageDetailModel {
       {required final String id,
       required final String shipmentId,
       required final String uniqueQrCode,
+      required final String recipientName,
       required final String recipientDestination,
       required final int portionCount,
+      @FirestoreDateTimeConverter() required final DateTime deliveryDate,
+      @FirestoreNullableDateTimeConverter() final DateTime? receivedAt,
+      @FirestoreNullableDateTimeConverter() final DateTime? scannedAt,
+      final String? scannedByDriverId,
       final bool scanStatus}) = _$PackageDetailModelImpl;
 
   factory _PackageDetailModel.fromJson(Map<String, dynamic> json) =
@@ -251,9 +363,22 @@ abstract class _PackageDetailModel implements PackageDetailModel {
   @override
   String get uniqueQrCode;
   @override
+  String get recipientName;
+  @override
   String get recipientDestination;
   @override
   int get portionCount;
+  @override
+  @FirestoreDateTimeConverter()
+  DateTime get deliveryDate;
+  @override
+  @FirestoreNullableDateTimeConverter()
+  DateTime? get receivedAt;
+  @override
+  @FirestoreNullableDateTimeConverter()
+  DateTime? get scannedAt;
+  @override
+  String? get scannedByDriverId;
   @override
   bool get scanStatus;
   @override

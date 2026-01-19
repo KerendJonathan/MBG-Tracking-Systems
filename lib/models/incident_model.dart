@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../core/utils/firestore_date_time_converter.dart';
 import 'package:hive/hive.dart';
 
 part 'incident_model.freezed.dart';
@@ -25,7 +26,7 @@ class IncidentModel with _$IncidentModel {
     @HiveField(5) String? photoUrl,
     @HiveField(6) required double lat,
     @HiveField(7) required double lng,
-    @HiveField(8) required DateTime timestamp,
+    @HiveField(8) @FirestoreDateTimeConverter() required DateTime timestamp,
     @HiveField(9) @Default(false) bool synced,
   }) = _IncidentModel;
 

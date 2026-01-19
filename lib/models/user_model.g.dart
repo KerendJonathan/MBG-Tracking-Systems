@@ -12,7 +12,7 @@ _$UserModelImpl _$$UserModelImplFromJson(Map<String, dynamic> json) =>
       fullName: json['fullName'] as String,
       email: json['email'] as String,
       role: $enumDecode(_$UserRoleEnumMap, json['role']),
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: const FirestoreDateTimeConverter().fromJson(json['createdAt']),
     );
 
 Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
@@ -21,7 +21,8 @@ Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
       'fullName': instance.fullName,
       'email': instance.email,
       'role': _$UserRoleEnumMap[instance.role]!,
-      'createdAt': instance.createdAt.toIso8601String(),
+      'createdAt':
+          const FirestoreDateTimeConverter().toJson(instance.createdAt),
     };
 
 const _$UserRoleEnumMap = {

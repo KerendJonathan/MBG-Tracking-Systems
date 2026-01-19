@@ -13,10 +13,10 @@ _$ShipmentModelImpl _$$ShipmentModelImplFromJson(Map<String, dynamic> json) =>
       vehicleId: json['vehicleId'] as String,
       shipmentCode: json['shipmentCode'] as String,
       status: $enumDecode(_$ShipmentStatusEnumMap, json['status']),
-      departureTime: DateTime.parse(json['departureTime'] as String),
-      arrivalTime: json['arrivalTime'] == null
-          ? null
-          : DateTime.parse(json['arrivalTime'] as String),
+      departureTime:
+          const FirestoreDateTimeConverter().fromJson(json['departureTime']),
+      arrivalTime: const FirestoreNullableDateTimeConverter()
+          .fromJson(json['arrivalTime']),
     );
 
 Map<String, dynamic> _$$ShipmentModelImplToJson(_$ShipmentModelImpl instance) =>
@@ -26,8 +26,10 @@ Map<String, dynamic> _$$ShipmentModelImplToJson(_$ShipmentModelImpl instance) =>
       'vehicleId': instance.vehicleId,
       'shipmentCode': instance.shipmentCode,
       'status': _$ShipmentStatusEnumMap[instance.status]!,
-      'departureTime': instance.departureTime.toIso8601String(),
-      'arrivalTime': instance.arrivalTime?.toIso8601String(),
+      'departureTime':
+          const FirestoreDateTimeConverter().toJson(instance.departureTime),
+      'arrivalTime': const FirestoreNullableDateTimeConverter()
+          .toJson(instance.arrivalTime),
     };
 
 const _$ShipmentStatusEnumMap = {

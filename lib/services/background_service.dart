@@ -107,9 +107,7 @@ class BackgroundService {
           try {
             // Get current position
             final position = await Geolocator.getCurrentPosition(
-              locationSettings: const LocationSettings(
-                 accuracy: LocationAccuracy.high,
-              )
+              desiredAccuracy: LocationAccuracy.high,
             );
 
             // Get battery level
@@ -119,7 +117,7 @@ class BackgroundService {
             // Check connectivity
             final connectivity = Connectivity();
             final connectivityResult = await connectivity.checkConnectivity();
-            final isOnline = !connectivityResult.contains(ConnectivityResult.none);
+            final isOnline = connectivityResult != ConnectivityResult.none;
 
             final gpsData = {
               'id': '${DateTime.now().millisecondsSinceEpoch}',

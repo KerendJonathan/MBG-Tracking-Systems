@@ -2,7 +2,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fba;
-import 'package:firebase_database/firebase_database.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 import '../models/user_model.dart';
@@ -10,7 +10,7 @@ import '../../../services/auth_service.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthService _authService;
-  final _db = FirebaseDatabase.instance.ref();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   StreamSubscription<fba.User?>? _userSubscription;
 
   AuthBloc(this._authService)
@@ -33,14 +33,25 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final fbaUser = event.user;
     if (fbaUser != null) {
       try {
-        // Fetch user role and name from Realtime Database
-        final roleSnapshot = await _db.child('roles/${fbaUser.uid}/role').get();
-        final nameSnapshot = await _db.child('users/${fbaUser.uid}/name').get();
+        String? userName;
+        UserRole userRole = UserRole.unknown;
 
-        final roleString = roleSnapshot.value as String?;
-        final userName = nameSnapshot.value as String?;
+        try {
+          final doc = await _firestore.collection('users').doc(fbaUser.uid).get();
+          if (doc.exists) {
+            final data = doc.data();
+            if (data != null) {
+              userName = (data['fullName'] as String?) ?? (data['name'] as String?);
+              userRole = _parseRole(data['role']);
+            }
+          }
+        } catch (_) {}
 
-        final userRole = roleString == 'admin' ? UserRole.admin : UserRole.driver;
+        if (userRole == UserRole.unknown) {
+          userRole = UserRole.driver;
+        }
+
+        userName ??= fbaUser.displayName ?? _fallbackNameFromEmail(fbaUser.email);
 
         final userModel = UserModel.fromFirebaseAuth(
           fbaUser,
@@ -50,7 +61,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
         emit(AuthAuthenticated(userModel));
       } catch (e) {
-        emit(AuthError("Failed to fetch user role: ${e.toString()}"));
+        emit(AuthError("Failed to fetch user profile: ${e.toString()}"));
       }
     } else {
       emit(AuthUnauthenticated());
@@ -85,4 +96,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 class _AuthUserChanged extends AuthEvent {
   final fba.User? user;
   const _AuthUserChanged(this.user);
+}
+
+UserRole _parseRole(Object? value) {
+  final role = value?.toString().toLowerCase();
+  if (role == 'admin') return UserRole.admin;
+  if (role == 'driver') return UserRole.driver;
+  return UserRole.unknown;
+}
+
+String _fallbackNameFromEmail(String? email) {
+  if (email == null || email.isEmpty) return 'User';
+  final name = email.split('@').first;
+  if (name.isEmpty) return 'User';
+  return name[0].toUpperCase() + name.substring(1);
 }

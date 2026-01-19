@@ -4,6 +4,8 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../auth/bloc/auth_event.dart';
+import '../../auth/bloc/auth_state.dart';
+import '../../auth/models/user_model.dart';
 import '../models/vehicle_status.dart';
 import '../widgets/vehicle_card.dart';
 import 'admin_track_detail_screen.dart';
@@ -30,7 +32,46 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin Dashboard'),
+        toolbarHeight: 72,
+        title: BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, authState) {
+            final name = _displayName(authState);
+            final roleLabel = _roleLabel(authState);
+            return StreamBuilder<DatabaseEvent>(
+              stream: FirebaseDatabase.instance.ref('.info/connected').onValue,
+              builder: (context, snapshot) {
+                final isOnline = snapshot.data?.snapshot.value == true;
+                final onlineLabel = isOnline ? 'Online' : 'Offline';
+                final onlineColor = isOnline ? Colors.green : Colors.orange;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Haloo $name',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Text(
+                          roleLabel,
+                          style: const TextStyle(fontSize: 12, color: Colors.white70),
+                        ),
+                        const SizedBox(width: 6),
+                        const Text('•', style: TextStyle(fontSize: 12, color: Colors.white70)),
+                        const SizedBox(width: 6),
+                        Text(
+                          onlineLabel,
+                          style: TextStyle(fontSize: 12, color: onlineColor),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -82,5 +123,33 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         },
       ),
     );
+  }
+
+  String _displayName(AuthState authState) {
+    if (authState is AuthAuthenticated) {
+      final name = authState.user.name;
+      if (name != null && name.trim().isNotEmpty) {
+        return name.split(' ').first;
+      }
+      final email = authState.user.email;
+      if (email != null && email.contains('@')) {
+        return email.split('@').first;
+      }
+    }
+    return 'User';
+  }
+
+  String _roleLabel(AuthState authState) {
+    if (authState is AuthAuthenticated) {
+      switch (authState.user.role) {
+        case UserRole.admin:
+          return 'Admin';
+        case UserRole.driver:
+          return 'Driver';
+        case UserRole.unknown:
+          return 'User';
+      }
+    }
+    return 'User';
   }
 }

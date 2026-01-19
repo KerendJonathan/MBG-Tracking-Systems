@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../core/utils/firestore_date_time_converter.dart';
 
 part 'shipment_model.freezed.dart';
 part 'shipment_model.g.dart';
@@ -22,8 +23,8 @@ class ShipmentModel with _$ShipmentModel {
     required String vehicleId,
     required String shipmentCode,
     required ShipmentStatus status,
-    required DateTime departureTime,
-    DateTime? arrivalTime,
+    @FirestoreDateTimeConverter() required DateTime departureTime,
+    @FirestoreNullableDateTimeConverter() DateTime? arrivalTime,
   }) = _ShipmentModel;
 
   factory ShipmentModel.fromJson(Map<String, dynamic> json) =>

@@ -24,6 +24,7 @@ mixin _$UserModel {
   String get fullName => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
   UserRole get role => throw _privateConstructorUsedError;
+  @FirestoreDateTimeConverter()
   DateTime get createdAt => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -42,7 +43,7 @@ abstract class $UserModelCopyWith<$Res> {
       String fullName,
       String email,
       UserRole role,
-      DateTime createdAt});
+      @FirestoreDateTimeConverter() DateTime createdAt});
 }
 
 /// @nodoc
@@ -102,7 +103,7 @@ abstract class _$$UserModelImplCopyWith<$Res>
       String fullName,
       String email,
       UserRole role,
-      DateTime createdAt});
+      @FirestoreDateTimeConverter() DateTime createdAt});
 }
 
 /// @nodoc
@@ -155,7 +156,7 @@ class _$UserModelImpl implements _UserModel {
       required this.fullName,
       required this.email,
       required this.role,
-      required this.createdAt});
+      @FirestoreDateTimeConverter() required this.createdAt});
 
   factory _$UserModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserModelImplFromJson(json);
@@ -169,6 +170,7 @@ class _$UserModelImpl implements _UserModel {
   @override
   final UserRole role;
   @override
+  @FirestoreDateTimeConverter()
   final DateTime createdAt;
 
   @override
@@ -211,11 +213,12 @@ class _$UserModelImpl implements _UserModel {
 
 abstract class _UserModel implements UserModel {
   const factory _UserModel(
-      {required final String id,
-      required final String fullName,
-      required final String email,
-      required final UserRole role,
-      required final DateTime createdAt}) = _$UserModelImpl;
+          {required final String id,
+          required final String fullName,
+          required final String email,
+          required final UserRole role,
+          @FirestoreDateTimeConverter() required final DateTime createdAt}) =
+      _$UserModelImpl;
 
   factory _UserModel.fromJson(Map<String, dynamic> json) =
       _$UserModelImpl.fromJson;
@@ -229,6 +232,7 @@ abstract class _UserModel implements UserModel {
   @override
   UserRole get role;
   @override
+  @FirestoreDateTimeConverter()
   DateTime get createdAt;
   @override
   @JsonKey(ignore: true)

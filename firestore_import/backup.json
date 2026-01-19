@@ -1,0 +1,88 @@
+{
+  "__collections__": {
+    "users": {
+      "9Z673sMMjiMa0XVondoy4QrQoVB3": {
+        "fullName": "Kerend Jonathan Driver",
+        "email": "kerendjonathan4@gmail.com",
+        "role": "driver",
+        "createdAt": "2026-01-16T08:00:00Z"
+      },
+      "QmnybJyog4RaNO4gADwp8nC7hHx2": {
+        "fullName": "Kerend Jonathan Admin",
+        "email": "kerendjonathan3@gmail.com",
+        "role": "admin",
+        "createdAt": "2026-01-16T08:00:00Z"
+      }
+    },
+    "vehicles": {
+      "vehicle_123": {
+        "plateNumber": "B 1234 XYZ",
+        "model": "Toyota Avanza",
+        "lastDriverId": "9Z673sMMjiMa0XVondoy4QrQoVB3",
+        "status": "ACTIVE",
+        "createdAt": "2026-01-16T08:30:00Z"
+      }
+    },
+    "shipments": {
+      "SHIP-2026-001": {
+        "shipmentCode": "CONTOH-PENGIRIMAN-001",
+        "origin": "Gudang Jakarta",
+        "destination": "Gudang Bandung",
+        "status": "PENDING",
+        "driverId": "9Z673sMMjiMa0XVondoy4QrQoVB3",
+        "vehicleId": "vehicle_123",
+        "scheduledAt": "2026-01-16T09:00:00Z",
+        "departureTime": "2026-01-16T09:00:00Z",
+        "arrivalTime": null,
+        "totalPortions": 120,
+        "scannedPortions": 0,
+        "createdAt": "2026-01-16T08:45:00Z",
+        "updatedAt": "2026-01-16T08:45:00Z"
+      }
+    },
+    "packages": {
+      "PKG-001": {
+        "shipmentId": "SHIP-2026-001",
+        "uniqueQrCode": "QR-MBG-001",
+        "recipientName": "SMP Negeri 1",
+        "recipientDestination": "Jl. Merdeka No. 1, Bandung",
+        "portionCount": 50,
+        "deliveryDate": "2026-01-16T10:00:00Z",
+        "receivedAt": null,
+        "scanStatus": false,
+        "scannedAt": null,
+        "scannedByDriverId": null,
+        "status": "PENDING",
+        "createdAt": "2026-01-16T08:50:00Z",
+        "updatedAt": "2026-01-16T08:50:00Z",
+        "__collections__": {
+          "scans": {
+            "SCAN-001": {
+              "timestamp": "2026-01-16T11:05:00Z",
+              "driverId": "9Z673sMMjiMa0XVondoy4QrQoVB3",
+              "vehicleId": "vehicle_123",
+              "lat": -6.9175,
+              "lon": 107.6191,
+              "battery": 78
+            }
+          }
+        }
+      },
+      "PKG-002": {
+        "shipmentId": "SHIP-2026-001",
+        "uniqueQrCode": "QR-MBG-002",
+        "recipientName": "SD Negeri 5",
+        "recipientDestination": "Jl. Sudirman No. 20, Bandung",
+        "portionCount": 70,
+        "deliveryDate": "2026-01-16T10:30:00Z",
+        "receivedAt": null,
+        "scanStatus": false,
+        "scannedAt": null,
+        "scannedByDriverId": null,
+        "status": "PENDING",
+        "createdAt": "2026-01-16T08:52:00Z",
+        "updatedAt": "2026-01-16T08:52:00Z"
+      }
+    }
+  }
+}

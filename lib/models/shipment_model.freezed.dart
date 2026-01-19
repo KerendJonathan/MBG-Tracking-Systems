@@ -25,7 +25,9 @@ mixin _$ShipmentModel {
   String get vehicleId => throw _privateConstructorUsedError;
   String get shipmentCode => throw _privateConstructorUsedError;
   ShipmentStatus get status => throw _privateConstructorUsedError;
+  @FirestoreDateTimeConverter()
   DateTime get departureTime => throw _privateConstructorUsedError;
+  @FirestoreNullableDateTimeConverter()
   DateTime? get arrivalTime => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -46,8 +48,8 @@ abstract class $ShipmentModelCopyWith<$Res> {
       String vehicleId,
       String shipmentCode,
       ShipmentStatus status,
-      DateTime departureTime,
-      DateTime? arrivalTime});
+      @FirestoreDateTimeConverter() DateTime departureTime,
+      @FirestoreNullableDateTimeConverter() DateTime? arrivalTime});
 }
 
 /// @nodoc
@@ -118,8 +120,8 @@ abstract class _$$ShipmentModelImplCopyWith<$Res>
       String vehicleId,
       String shipmentCode,
       ShipmentStatus status,
-      DateTime departureTime,
-      DateTime? arrivalTime});
+      @FirestoreDateTimeConverter() DateTime departureTime,
+      @FirestoreNullableDateTimeConverter() DateTime? arrivalTime});
 }
 
 /// @nodoc
@@ -183,8 +185,8 @@ class _$ShipmentModelImpl implements _ShipmentModel {
       required this.vehicleId,
       required this.shipmentCode,
       required this.status,
-      required this.departureTime,
-      this.arrivalTime});
+      @FirestoreDateTimeConverter() required this.departureTime,
+      @FirestoreNullableDateTimeConverter() this.arrivalTime});
 
   factory _$ShipmentModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ShipmentModelImplFromJson(json);
@@ -200,8 +202,10 @@ class _$ShipmentModelImpl implements _ShipmentModel {
   @override
   final ShipmentStatus status;
   @override
+  @FirestoreDateTimeConverter()
   final DateTime departureTime;
   @override
+  @FirestoreNullableDateTimeConverter()
   final DateTime? arrivalTime;
 
   @override
@@ -249,13 +253,14 @@ class _$ShipmentModelImpl implements _ShipmentModel {
 
 abstract class _ShipmentModel implements ShipmentModel {
   const factory _ShipmentModel(
-      {required final String id,
-      required final String driverId,
-      required final String vehicleId,
-      required final String shipmentCode,
-      required final ShipmentStatus status,
-      required final DateTime departureTime,
-      final DateTime? arrivalTime}) = _$ShipmentModelImpl;
+          {required final String id,
+          required final String driverId,
+          required final String vehicleId,
+          required final String shipmentCode,
+          required final ShipmentStatus status,
+          @FirestoreDateTimeConverter() required final DateTime departureTime,
+          @FirestoreNullableDateTimeConverter() final DateTime? arrivalTime}) =
+      _$ShipmentModelImpl;
 
   factory _ShipmentModel.fromJson(Map<String, dynamic> json) =
       _$ShipmentModelImpl.fromJson;
@@ -271,8 +276,10 @@ abstract class _ShipmentModel implements ShipmentModel {
   @override
   ShipmentStatus get status;
   @override
+  @FirestoreDateTimeConverter()
   DateTime get departureTime;
   @override
+  @FirestoreNullableDateTimeConverter()
   DateTime? get arrivalTime;
   @override
   @JsonKey(ignore: true)

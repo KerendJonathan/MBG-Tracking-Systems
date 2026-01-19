@@ -81,7 +81,7 @@ _$IncidentModelImpl _$$IncidentModelImplFromJson(Map<String, dynamic> json) =>
       photoUrl: json['photoUrl'] as String?,
       lat: (json['lat'] as num).toDouble(),
       lng: (json['lng'] as num).toDouble(),
-      timestamp: DateTime.parse(json['timestamp'] as String),
+      timestamp: const FirestoreDateTimeConverter().fromJson(json['timestamp']),
       synced: json['synced'] as bool? ?? false,
     );
 
@@ -95,7 +95,8 @@ Map<String, dynamic> _$$IncidentModelImplToJson(_$IncidentModelImpl instance) =>
       'photoUrl': instance.photoUrl,
       'lat': instance.lat,
       'lng': instance.lng,
-      'timestamp': instance.timestamp.toIso8601String(),
+      'timestamp':
+          const FirestoreDateTimeConverter().toJson(instance.timestamp),
       'synced': instance.synced,
     };
 
